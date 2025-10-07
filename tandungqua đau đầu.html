@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Shop Điện Tử Cao Cấp</title>
+<style>
+  :root{--accent:#ff6f61;--accent2:#ff9a76}
+  *{box-sizing:border-box}
+  body{font-family:Segoe UI, Tahoma, Geneva, Verdana, sans-serif;margin:0;background:linear-gradient(270deg,var(--accent2),#ffd1a4);min-height:100vh;color:#222}
+  header {
+  background: #ff4f3c;
+  color: #fff;
+  padding: 18px 18px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.header-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin: 0;
+  text-align: center;
+}
+.controls {
+  position: absolute;
+  right: 30px;
+  display:flex;
+  gap:16px;
+  align-items:center;
+}
+  header h1{margin:0;font-size:1.15rem}
+  header .controls a, header .controls span{color:#fff;margin-left:12px;text-decoration:none;cursor:pointer;font-weight:600}
+  #welcome-user{opacity:0; color:var(--accent); transition:opacity .8s ease, color .8s ease; font-weight:800}
+  #welcome-user.show{opacity:1; color:#ffffff}
+  #auth-area{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:rgba(0,0,0,0.45);z-index:1200}
+  #login-form{background:#fff;padding:22px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.2);width:420px;max-width:92%}
+  #login-form h3{margin-top:0}
+  #main-content{display:none;}
+  input[type="text"], input[type="number"], input[type="password"], select, textarea{padding:10px;border-radius:8px;border:1px solid #ddd;width:100%}
+  button{padding:8px 12px;border-radius:8px;border:none;background:linear-gradient(45deg,var(--accent),var(--accent2));color:#fff;font-weight:700;cursor:pointer}
+  .search-banner {
+  height: 0;
+  display: none;
+
+  height: 80vh;
+  width: 100%;
+  border-radius: 0;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}
+  .banner-slides{width:500%;height:100%;display:flex;transition:transform 1s ease-in-out}
+  .banner-slides img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: #fff;
+  flex-shrink: 0;
+}
+  .filter-bar{margin:20px auto 0;display:flex;gap:12px;max-width:1200px;justify-content:center;background:rgba(255,255,255,0.95);padding:14px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,0.08)}
+  .filter-bar input,.filter-bar select{padding:10px;border-radius:8px;border:1px solid #ddd}
+  .container{max-width:1200px;margin:0 auto;padding:0 16px}
+  .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:12px}
+  .product-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,0.08);display:flex;flex-direction:column;position:relative}
+  .product-card .img-wrap{position:relative}
+  .product-card img{width:100%;height:160px;object-fit:cover;cursor:pointer;display:block}
+  .badge-sale{position:absolute;left:10px;top:10px;background:linear-gradient(45deg,#ff5a3c,#ffbd7a);color:#fff;padding:6px 8px;border-radius:10px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,0.12);font-size:0.85rem}
+  .card-body{padding:12px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+  .card-body h3{margin:0 0 6px;font-size:1rem}
+  .card-body p{margin:0 0 8px;color:#444}
+  .card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  #cart,#wishlist{position:fixed;top:88px;right:20px;width:380px;max-height:78vh;overflow:auto;background:#fff;border-radius:12px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,0.18);display:none;z-index:1100}
+  .cart-item,.wishlist-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0f0}
+  .cart-item img,.wishlist-item img{width:64px;height:56px;object-fit:cover;border-radius:6px}
+  .qty-controls{display:flex;align-items:center;gap:6px}
+  .qty-controls button{padding:6px 8px;font-weight:700;background:#eee;color:#333;border-radius:6px}
+  .admin-box{background:#fff;padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.12);margin:18px 0}
+  .admin-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:#fafafa;margin-bottom:8px}
+  footer{margin-top:26px;padding:18px;text-align:center;color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:10px;margin:20px auto;max-width:1200px}
+  #product-popup{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:rgba(0,0,0,0.6);z-index:1300;visibility:hidden;opacity:0;transition:all .15s ease}
+  #product-popup.open{visibility:visible;opacity:1}
+  .popup-card{background:#fff;padding:18px;border-radius:12px;max-width:720px;width:92%;text-align:center;position:relative}
+  .popup-card img{max-width:340px;border-radius:10px;height:auto;margin-bottom:12px}
+  .close-x{position:absolute;right:12px;top:8px;font-size:20px;cursor:pointer;color:var(--accent)}
+  @media (max-width:900px){#cart,#wishlist{right:10px;width:320px}.search-banner {
+  height: 0;
+  display: none;
+
+  height: 80vh;
+  width: 100%;
+  border-radius: 0;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}}
+  @media (max-width:520px){.filter-bar{flex-direction:column;align-items:stretch}.product-card img{height:140px}}
+  .hidden{display:none!important}
+  .applied-coupon{margin-top:8px;padding:8px;border-radius:8px;background:#fff6f4;border:1px solid #ffd6c9;color:#c43b2a;font-weight:700}
+  /* Shipping popup */
+  #shipping-popup{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:rgba(0,0,0,0.6);z-index:1400;visibility:hidden;opacity:0;transition:all .15s ease}
+  #shipping-popup.open{visibility:visible;opacity:1}
+  .shipping-card{background:#fff;padding:18px;border-radius:12px;max-width:640px;width:96%;text-align:left;position:relative;box-shadow:0 10px 30px rgba(0,0,0,0.2)}
+  .shipping-card h3{margin-top:0;margin-bottom:6px}
+  .shipping-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .shipping-row .full{grid-column:1/-1}
+  @media(max-width:700px){.shipping-row{grid-template-columns:1fr}.shipping-card{padding:12px}}
+  /* greeting animation */
+  .greeting-toast{position:fixed;right:20px;top:72px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.18);opacity:0;transform:translateY(-8px);transition:opacity .6s ease,transform .6s ease;z-index:1500}
+  .greeting-toast.show{opacity:1;transform:translateY(0)}
+
+.admin-header, .admin-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 0.8fr 1fr;
+  gap: 10px;
+  padding: 10px;
+  align-items: center;
+}
+.admin-header {
+  background: #ff4f3c;
+  color: #fff;
+  padding: 18px 18px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.header-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin: 0;
+  text-align: center;
+}
+.controls {
+  position: absolute;
+  right: 30px;
+  display:flex;
+  gap:16px;
+  align-items:center;
+}
+.admin-row {
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  margin-top: 6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.admin-row span, .admin-header span {
+  text-align: center;
+}
+.admin-actions {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.admin-actions button {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.btn-edit-price { background: #4caf50; color: #fff; }
+.btn-edit-discount { background: #ffd54f; color: #333; }
+.btn-delete { background: #f55; color: #fff; }
+
+
+
+.navbar {
+  position: relative;
+  background: #ff6f61;
+  padding: 10px 40px;
+  color: white;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+.navbar-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.shop-logo {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.shop-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: white;
+}
+
+.navbar-right {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+
+
+header {
+  background: #ff4f3c;
+  color: #fff;
+  padding: 18px 18px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.header-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin: 0;
+  text-align: center;
+}
+.controls {
+  position: absolute;
+  right: 30px;
+  display:flex;
+  gap:16px;
+  align-items:center;
+}
+.header-center {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.shop-logo {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+
+
+
+.best-seller, .featured-products {
+  margin: 50px auto;
+  width: 90%;
+  text-align: center;
+}
+
+.featured-products {
+  margin-top: 50px;
+}
+
+.best-seller h2, .featured-products h2 {
+  font-size: 1.8rem;
+  color: #ff4f3c;
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.slider-container {
+  overflow-x: auto;
+  scroll-behavior: smooth;
+}
+
+.slider {
+  display: flex;
+  gap: 20px;
+}
+
+.item {
+  min-width: 200px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  text-align: center;
+  padding: 10px;
+  transition: transform 0.3s;
+}
+
+.item:hover {
+  transform: scale(1.05);
+}
+
+.item img {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.item p {
+  font-weight: 600;
+  margin: 8px 0 4px;
+}
+
+.item span {
+  color: #e60023;
+  font-weight: bold;
+}
+
+
+
+.best-seller, .featured-products {
+  margin: 50px auto;
+  width: 90%;
+  text-align: center;
+}
+
+.featured-products {
+  margin-top: 50px;
+}
+
+.best-seller h2, .featured-products h2 {
+  font-size: 1.8rem;
+  color: #ff4f3c;
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.slider-container {
+  overflow-x: auto;
+  scroll-behavior: smooth;
+}
+
+.slider {
+  display: flex;
+  gap: 20px;
+}
+
+.item {
+  min-width: 200px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  text-align: center;
+  padding: 10px;
+  transition: transform 0.3s;
+}
+
+.item:hover {
+  transform: scale(1.05);
+}
+
+.item img {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.item p {
+  font-weight: 600;
+  margin: 8px 0 4px;
+}
+
+.item span {
+  color: #e60023;
+  font-weight: bold;
+}
+
+
+/* 🌄 Full-width Banner slideshow */
+.banner {
+  width: 100vw;
+  height: 400px;
+  overflow: hidden;
+  position: relative;
+  margin: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  background: #000;
+}
+.banner .slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.banner .slides img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+}
+.banner .slides img.active { opacity: 1; }
+
+.banner .slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.banner .slides img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 100%;
+  height: 250px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+}
+
+.banner .slides img.active {
+  opacity: 1;
+}
+
+.banner .slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.banner .slides img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+}
+
+.banner .slides img.active {
+  opacity: 1;
+}
+
+.banner .slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.banner .slides img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+}
+
+.banner .slides img.active {
+  opacity: 1;
+}
+
+.slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  display: flex;
+  width: 500%;
+  transition: transform 1s ease-in-out;
+}
+
+.slides img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+}
+
+
+/* 🌄 Full-width Banner slideshow */
+.banner {
+  width: 100vw;
+  height: 400px;
+  overflow: hidden;
+  position: relative;
+  margin: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  background: #000;
+}
+.banner .slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.banner .slides img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+}
+.banner .slides img.active { opacity: 1; }
+
+.banner .slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.banner .slides img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 100%;
+  height: 250px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+}
+
+.banner .slides img.active {
+  opacity: 1;
+}
+
+.banner .slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.banner .slides img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+}
+
+.banner .slides img.active {
+  opacity: 1;
+}
+
+.banner .slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.banner .slides img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+}
+
+.banner .slides img.active {
+  opacity: 1;
+}
+
+.banner .slides {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.banner .slides img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+}
+
+.banner .slides img.active {
+  opacity: 1;
+}
+
+</style>
+</head>
+<body>
+
+<!-- 🌄 Banner Slideshow -->
+
+
+<header>
+  <div class="header-center">
+    <h1>Shop Điện Tử Cao Cấp</h1>
+  </div>
+  <div class="controls">
+    <a id="btn-login">Đăng nhập</a>
+    <a id="show-cart">Giỏ hàng (<span id="cart-count">0</span>)</a>
+    <a id="show-wishlist">Yêu thích (<span id="wishlist-count">0</span>)</a>
+    <span id="welcome-user" class="hidden"></span>
+    <a id="btn-logout" class="hidden">Đăng xuất</a>
+  </div>
+</header>
+
+<!-- 🌄 Full-width Banner Slideshow (under header) -->
+<section class="banner">
+  <div class="slides">
+    <img src="https://intphcm.com/data/upload/banner-la-gi.jpg" alt="banner1">
+    <img src="https://cdn.tgdd.vn/2024/03/banner/banner2-1600x400.jpg" alt="banner2">
+    <img src="https://cdn.tgdd.vn/2024/03/banner/banner3-1600x400.jpg" alt="banner3">
+    <img src="https://cdn.tgdd.vn/2024/03/banner/banner4-1600x400.jpg" alt="banner4">
+  </div>
+</section>
+
+
+<!-- 🌄 Banner Slideshow (visible, under header) -->
+
+
+
+<!-- 🌄 Banner Slideshow (compact under orange header) -->
+
+
+
+<!-- 🌄 Banner Slideshow (under orange header) -->
+
+
+
+<!-- Greeting toast (temporary) -->
+<div id="greeting-toast" class="greeting-toast" aria-hidden="true"></div>
+
+<!-- Login modal -->
+<div id="auth-area">
+  <form id="login-form" autocomplete="off">
+    <h3>Đăng nhập</h3>
+    <input id="login-username" placeholder="Tên đăng nhập" type="text" required><br><br>
+    <input id="login-password" placeholder="Mật khẩu" type="password" required><br><br>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="submit">Đăng nhập</button>
+    </div>
+  </form>
+</div>
+
+<!-- Main content -->
+<div id="main-content">
+  <!-- Banner slideshow -->
+  </div>
+
+  <!-- Admin panel (only visible to admin) -->
+<div id="admin-panel" class="admin-box hidden" style="max-width:1200px;margin:20px auto;">
+  <h3>Quản trị - Thêm / Xóa / Sửa sản phẩm</h3>
+  
+<form id="add-product-form" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center;">
+  <input id="prod-name" placeholder="Tên sản phẩm" type="text" required style="flex:2; min-width:180px; border:1px solid #ddd; border-radius:6px; padding:8px;">
+  <input id="prod-price" placeholder="Giá (VNĐ)" type="number" required style="flex:1; min-width:120px; border:1px solid #ddd; border-radius:6px; padding:8px;">
+  <input id="prod-image" placeholder="Link ảnh" type="text" required style="flex:2; min-width:200px; border:1px solid #ddd; border-radius:6px; padding:8px;">
+  <input id="prod-category" placeholder="Loại (VD: Điện thoại)" type="text" required style="flex:1; min-width:150px; border:1px solid #ddd; border-radius:6px; padding:8px;">
+  <input id="prod-discount" placeholder="% giảm giá" type="number" min="0" max="100" style="flex:1; min-width:100px; border:1px solid #ddd; border-radius:6px; padding:8px;">
+  <button type="submit" style="padding:8px 14px; background:#ff6f61; color:white; border:none; border-radius:8px; font-weight:bold;">➕ Thêm</button>
+</form>
+
+  <h4 style="margin-top:12px">Danh sách sản phẩm</h4>
+  <div id="admin-products"></div>
+</div>
+
+<!-- Filter / Search bar -->
+  <div class="filter-bar" style="margin-top:18px;">
+    <input type="text" id="search-box" placeholder="🔍 Tìm kiếm sản phẩm..." />
+    <select id="filter-category">
+      <option value="all">Tất cả</option>
+      <option value="Điện thoại">Điện thoại</option>
+      <option value="Laptop">Laptop</option>
+      <option value="TV">TV</option>
+      <option value="Phụ kiện">Phụ kiện</option>
+      <option value="Đồng hồ">Đồng hồ</option>
+      <option value="Máy tính bảng">Máy tính bảng</option>
+      <option value="Máy ảnh">Máy ảnh</option>
+    </select>
+    <select id="sort-price">
+      <option value="none">Sắp xếp theo giá</option>
+      <option value="asc">Giá: tăng dần</option>
+      <option value="desc">Giá: giảm dần</option>
+    </select>
+  </div>
+
+<!-- 🔥 SẢN PHẨM BÁN CHẠY -->
+<section class="best-seller">
+  <h2>🔥 Sản phẩm Bán Chạy</h2>
+  <div class="slider-container">
+    <div class="slider">
+      <div class="item"><img src="https://cdn2.fptshop.com.vn/unsafe/564x0/filters:quality(80)/Uploads/images/2015/VuTT29/13-tai-nghe-bluetooth-havit-tw903-01.jpg" alt=""><p>Tai nghe Bluetooth</p><span>1.290.000₫</span></div>
+      <div class="item"><img src="https://via.placeholder.com/200x200" alt=""><p>Loa Mini JBL</p><span>2.990.000₫</span></div>
+      <div class="item"><img src="https://via.placeholder.com/200x200" alt=""><p>Điện thoại Samsung A55</p><span>8.490.000₫</span></div>
+      <div class="item"><img src="https://via.placeholder.com/200x200" alt=""><p>Smartwatch Pro</p><span>3.990.000₫</span></div>
+      <div class="item"><img src="https://via.placeholder.com/200x200" alt=""><p>Chuột không dây Logitech</p><span>590.000₫</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ✨ SẢN PHẨM NỔI TRỘI -->
+<section class="featured-products">
+  <h2>✨ Sản phẩm Nổi Trội</h2>
+  <div class="slider-container">
+    <div class="slider">
+      <div class="item"><img src="https://via.placeholder.com/200x200" alt=""><p>MacBook Pro M3</p><span>45.990.000₫</span></div>
+      <div class="item"><img src="https://via.placeholder.com/200x200" alt=""><p>iPhone 15 Pro Max</p><span>36.990.000₫</span></div>
+      <div class="item"><img src="https://via.placeholder.com/200x200" alt=""><p>Tivi LG OLED 55"</p><span>27.990.000₫</span></div>
+      <div class="item"><img src="https://via.placeholder.com/200x200" alt=""><p>Máy lọc không khí Dyson</p><span>19.490.000₫</span></div>
+      <div class="item"><img src="https://via.placeholder.com/200x200" alt=""><p>Máy ảnh Sony Alpha</p><span>24.990.000₫</span></div>
+    </div>
+  </div>
+</section>
+
+
+  <div class="container">
+    <div id="product-list" class="product-grid"></div>
+
+    <!-- Admin panel (only visible to admin) -->
+    <div id="admin-panel" class="admin-box hidden">
+      <h3>Quản trị - Thêm / Xóa sản phẩm</h3>
+      
+<form id="add-product-form" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center;">
+  <input id="prod-name" placeholder="Tên sản phẩm" type="text" required style="flex:2; min-width:180px; border:1px solid #ddd; border-radius:6px; padding:8px;">
+  <input id="prod-price" placeholder="Giá (VNĐ)" type="number" required style="flex:1; min-width:120px; border:1px solid #ddd; border-radius:6px; padding:8px;">
+  <input id="prod-image" placeholder="Link ảnh" type="text" required style="flex:2; min-width:200px; border:1px solid #ddd; border-radius:6px; padding:8px;">
+  <input id="prod-category" placeholder="Loại (VD: Điện thoại)" type="text" required style="flex:1; min-width:150px; border:1px solid #ddd; border-radius:6px; padding:8px;">
+  <input id="prod-discount" placeholder="% giảm giá" type="number" min="0" max="100" style="flex:1; min-width:100px; border:1px solid #ddd; border-radius:6px; padding:8px;">
+  <button type="submit" style="padding:8px 14px; background:#ff6f61; color:white; border:none; border-radius:8px; font-weight:bold;">➕ Thêm</button>
+</form>
+
+      <h4 style="margin-top:12px">Danh sách sản phẩm</h4>
+      <div id="admin-products"></div>
+    </div>
+  </div>
+
+  <footer>© 2025 Shop Điện Tử Sinh Động</footer>
+</div>
+
+<!-- Popup product -->
+<div id="product-popup">
+  <div class="popup-card">
+    <div class="close-x" id="close-popup">&times;</div>
+    <img id="popup-image" src="" alt="">
+    <h3 id="popup-name"></h3>
+    <p><b>Loại:</b> <span id="popup-category"></span></p>
+    <p><b>Giá:</b> <span id="popup-price"></span>₫</p>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+      <button id="popup-add-to-cart">Thêm vào giỏ</button>
+      <button id="popup-add-wish" style="background:#eee;color:#333">Yêu thích</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shipping popup -->
+<div id="shipping-popup">
+  <div class="shipping-card">
+    <div class="close-x" id="close-shipping">&times;</div>
+    <h3>Thông tin giao hàng</h3>
+    <div class="shipping-row">
+      <div class="full"><label>Họ và tên <span style="color:red">*</span></label><input id="ship-name" type="text" placeholder="Nguyễn Văn A"></div>
+      <div><label>Số điện thoại <span style="color:red">*</span></label><input id="ship-phone" type="text" placeholder="0912xxxxxx"></div>
+      <div><label>Tỉnh/Thành phố <span style="color:red">*</span></label><input id="ship-city" type="text" placeholder="Hồ Chí Minh"></div>
+      <div class="full"><label>Địa chỉ (số nhà, đường, phường) <span style="color:red">*</span></label><input id="ship-address" type="text" placeholder="Số 1, đường ABC, P.X"></div>
+      <div class="full"><label>Ghi chú (tùy chọn)</label><textarea id="ship-note" rows="3" placeholder="Ghi chú giao hàng..."></textarea></div>
+    </div>
+    <h4>Thanh toán</h4>
+    <select id="popup-payment-select" style="width:100%;padding:8px;border-radius:8px;margin-bottom:10px">
+      <option value="cod">Thanh toán khi nhận hàng (COD)</option>
+      <option value="momo">Ví MoMo</option>
+      <option value="bank">Chuyển khoản</option>
+      <option value="visa">Thẻ VISA/Mastercard</option>
+    </select>
+    <p><strong>Tổng cần thanh toán: <span id="popup-total">0</span>₫</strong></p>
+    <p id="popup-applied-coupon" style="font-weight:700;color:#c43b2a"></p>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button id="confirm-shipping">Xác nhận thanh toán</button>
+      <button id="cancel-shipping" style="background:#eee;color:#333">Hủy</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cart & Wishlist panels -->
+<div id="cart">
+  <h3>Giỏ hàng</h3>
+  <div id="cart-items"></div>
+  <p style="margin-top:12px"><strong>Tổng tạm tính: <span id="cart-subtotal">0</span>₫</strong></p>
+  <div style="display:flex;gap:8px;margin-top:10px">
+  <input id="coupon-input" placeholder="Nhập mã giảm giá (SALE10, SALE20, FREESHIP)" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ddd">
+    <button id="apply-coupon">Áp dụng</button>
+  </div>
+  <div id="applied-coupon-display" class="applied-coupon hidden"></div>
+  <p style="margin-top:12px"><strong>Tổng: <span id="cart-total">0</span>₫</strong></p>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button id="checkout">Thanh toán</button>
+    <button id="clear-cart" style="background:#eee;color:#333">Xóa giỏ</button>
+  </div>
+  <div id="payment-methods" class="hidden" style="margin-top:10px">
+    <h4>Chọn phương thức thanh toán</h4>
+    <select id="payment-select" style="width:100%;padding:8px;border-radius:8px">
+      <option value="cod">Thanh toán khi nhận hàng (COD)</option>
+      <option value="momo">Ví MoMo</option>
+      <option value="bank">Chuyển khoản</option>
+      <option value="visa">Thẻ VISA/Mastercard</option>
+    </select><button onclick="confirmPayment()" style="margin-top:8px">Xác nhận</button>
+  </div>
+</div>
+
+<div id="wishlist">
+  <h3>Yêu thích</h3>
+  <div id="wishlist-items"></div>
+</div>
+
+<script>
+/* ========== DATA ========== */
+/* KEEP ORIGINAL 30 PRODUCTS with fixed discounts */
+let products = [
+  {id:1,name:"iPhone 14 Pro",price:30000000,category:"Điện thoại",image:"https://cdn2.cellphones.com.vn/x/media/catalog/product/t/_/t_m_18_1_3_2.png", discount:20},
+  {id:2,name:"Samsung Galaxy S23",price:25000000,category:"Điện thoại",image:"https://product.hstatic.net/1000370129/product/50b47c695f4a1c7918a0fec_master.jpg", discount:15},
+  {id:3,name:"Xiaomi 13",price:20000000,category:"Điện thoại",image:"https://cdn.tgdd.vn/Products/Images/42/267984/xiaomi-13-thumb-den-600x600.jpg", discount:10},
+  {id:4,name:"Oppo Find N2",price:21000000,category:"Điện thoại",image:"https://cdn2.cellphones.com.vn/media/catalog/product/o/p/oppo-find-n2.png", discount:12},
+  {id:5,name:"Samsung Z Flip 5",price:28000000,category:"Điện thoại",image:"https://demobile.vn/wp-content/uploads/2023/08/samsung-z-flip-5.jpg", discount:18},
+  {id:6,name:"iPhone 13",price:19000000,category:"Điện thoại",image:"https://cdn.tgdd.vn/Products/Images/42/223602/iphone-13-midnight-2-600x600.jpg", discount:8},
+  {id:7,name:"MacBook Pro 14",price:45000000,category:"Laptop",image:"https://bizweb.dktcdn.net/thumb/1024x1024/100/318/659/products/mbp14-silver.jpg", discount:25},
+  {id:8,name:"Dell XPS 13",price:35000000,category:"Laptop",image:"https://ngocnguyen.vn/cdn/upload/files/xps13.png", discount:14},
+  {id:9,name:"Asus ROG Zephyrus G14",price:38000000,category:"Laptop",image:"https://product.hstatic.net/200000722513/product/rog-g14.png", discount:11},
+  {id:10,name:"HP Spectre x360",price:30000000,category:"Laptop",image:"https://cdn.tgdd.vn/Products/Images/44/236028/hp-spectre-x360-600x600.jpg", discount:9},
+  {id:11,name:"Sony Bravia 55X90K",price:27000000,category:"TV",image:"https://cdn.tgdd.vn/Products/Images/1942/280539/sony-bravia-55x90k.jpg", discount:13},
+  {id:12,name:"LG OLED C3 55 inch",price:33000000,category:"TV",image:"https://cdn.tgdd.vn/Products/Images/1942/307765/lg-c3.jpg", discount:17},
+  {id:13,name:"Samsung QLED Q80C",price:31000000,category:"TV",image:"https://cdn.tgdd.vn/Products/Images/1942/311997/samsung-q80c.jpg", discount:16},
+  {id:14,name:"Apple Watch Series 9",price:15000000,category:"Đồng hồ",image:"https://cdn2.cellphones.com.vn/x/media/catalog/product/a/p/apple-watch-series-9.png", discount:7},
+  {id:15,name:"AirPods Pro 2",price:5500000,category:"Tai nghe",image:"https://cdn.tgdd.vn/Products/Images/54/282299/airpods-pro-2.jpg", discount:6},
+  {id:16,name:"Anker PowerCore 20000mAh",price:1500000,category:"Phụ kiện",image:"https://cdn.tgdd.vn/Products/Images/57/276652/pin-sac-du-phong-anker-20000.jpg", discount:5},
+  {id:17,name:"Apple MagSafe Charger",price:1200000,category:"Phụ kiện",image:"https://cdn.tgdd.vn/Products/Images/57/268856/apple-magsafe-charger.jpg", discount:5},
+  {id:18,name:"Samsung T7 Shield SSD 1TB",price:3500000,category:"Phụ kiện",image:"https://cdn.tgdd.vn/Products/Images/54/283183/samsung-t7-shield.jpg", discount:8},
+  {id:19,name:"GoPro Hero 11",price:15000000,category:"Máy ảnh",image:"https://cdn.tgdd.vn/Products/Images/7077/294433/gopro-hero-11.jpg", discount:19},
+  {id:20,name:"Sony ZV-E10",price:17000000,category:"Máy ảnh",image:"https://cdn.tgdd.vn/Products/Images/7077/275918/sony-zv-e10.jpg", discount:10},
+  {id:21,name:"Canon EOS R50",price:20000000,category:"Máy ảnh",image:"https://cdn.tgdd.vn/Products/Images/7077/300703/canon-eos-r50.jpg", discount:15},
+  {id:22,name:"JBL Flip 6",price:4000000,category:"Loa",image:"https://cdn.tgdd.vn/Products/Images/2162/301743/jbl-flip-6.jpg", discount:6},
+  {id:23,name:"Sony WH-1000XM5",price:9000000,category:"Tai nghe",image:"https://cdn.tgdd.vn/Products/Images/54/292002/sony-wh-1000xm5.jpg", discount:12},
+  {id:24,name:"Beats Fit Pro",price:6500000,category:"Tai nghe",image:"https://cdn.tgdd.vn/Products/Images/54/282203/beats-fit-pro.jpg", discount:10},
+  {id:25,name:"Huawei Watch GT 4",price:7000000,category:"Đồng hồ",image:"https://cdn.tgdd.vn/Products/Images/7077/302122/huawei-watch-gt-4.jpg", discount:9},
+  {id:26,name:"Garmin Fenix 7",price:22000000,category:"Đồng hồ",image:"https://cdn.tgdd.vn/Products/Images/7077/301533/garmin-fenix-7.jpg", discount:20},
+  {id:27,name:"Lenovo Legion 5",price:27000000,category:"Laptop",image:"https://cdn.tgdd.vn/Products/Images/44/269518/lenovo-legion-5.jpg", discount:14},
+  {id:28,name:"iPad Pro M2",price:28000000,category:"Máy tính bảng",image:"https://cdn.tgdd.vn/Products/Images/522/289088/ipad-pro-m2.jpg", discount:18},
+  {id:29,name:"Acer Nitro 5",price:23000000,category:"Laptop",image:"https://cdn.tgdd.vn/Products/Images/44/291296/acer-nitro-5.jpg", discount:11},
+  {id:30,name:"MSI Bravo 15",price:24000000,category:"Laptop",image:"https://cdn.tgdd.vn/Products/Images/44/309029/msi-bravo-15.jpg", discount:13}
+];
+
+let users = [
+  {username:"admin", password:"admin", role:"admin"}
+];
+
+let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+let wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+let currentUser = JSON.parse(localStorage.getItem('user') || 'null');
+
+/* coupon state */
+let appliedCoupon = null; // {code:'SALE10', type:'percent'/'fixed', value:10 or 50000}
+
+/* ========== HELPERS ========== */
+function money(n){ return n.toLocaleString('vi-VN'); }
+function findById(id){ return products.find(p=>p.id===id); }
+
+/* ========== RENDER PRODUCTS ========== */
+function renderProducts(){
+  const list = document.getElementById('product-list');
+  list.innerHTML = "";
+  const search = document.getElementById('search-box').value.trim().toLowerCase();
+  const cat = document.getElementById('filter-category').value;
+  const sort = document.getElementById('sort-price').value;
+
+  let arr = products.filter(p=>{
+    const matchName = p.name.toLowerCase().includes(search);
+    const matchCat = (cat === "all") ? true : p.category === cat;
+    return matchName && matchCat;
+  });
+
+  if(sort === "asc") arr.sort((a,b)=>a.price-b.price);
+  if(sort === "desc") arr.sort((a,b)=>b.price-a.price);
+
+  arr.forEach(p=>{
+    const finalPrice = Math.round(p.price * (1 - (p.discount||0)/100));
+    const card = document.createElement('div');
+    card.className = "product-card";
+    card.innerHTML = `
+      <div class="img-wrap">
+        <img src="${p.image}" alt="${p.name}" onclick="viewDetails(${p.id})">
+        ${p.discount ? `<div class="badge-sale">🔥 Giảm ${p.discount}%</div>` : ''}
+      </div>
+      <div class="card-body">
+        <div>
+          <h3>${p.name}</h3>
+          <p>${p.discount ? `<span style="text-decoration:line-through;color:#999">${money(p.price)}₫</span> <b style="color:#c62828">${money(finalPrice)}₫</b>` : `${money(p.price)}₫`}</p>
+        </div>
+        <div class="card-actions">
+          <button onclick="addToCart(${p.id})">Giỏ hàng</button>
+          <button onclick="toggleWish(${p.id})" style="background:#eee;color:#333">Yêu thích</button>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+/* ========== CART ========== */
+function saveCart(){ localStorage.setItem('cart', JSON.stringify(cart)); }
+function saveWishlist(){ localStorage.setItem('wishlist', JSON.stringify(wishlist)); }
+function saveUser(){ localStorage.setItem('user', JSON.stringify(currentUser)); }
+
+function addToCart(id){
+  const found = cart.find(i=>i.id===id);
+  if(found) found.qty++;
+  else cart.push({id,qty:1});
+  saveCart();
+  // Mở giỏ hàng tự động khi thêm
+  const el = document.getElementById('cart');
+  el.style.display = 'block';
+  renderCart();
+  document.getElementById('cart-count').innerText = cart.reduce((s,i)=>s+i.qty,0);
+  alert("Đã thêm vào giỏ hàng");
+}
+
+function changeQty(id, delta){
+  const f = cart.find(i=>i.id===id);
+  if(!f) return;
+  f.qty += delta;
+  if(f.qty <= 0) cart = cart.filter(i=>i.id!==id);
+  saveCart();
+  renderCart();
+}
+
+function removeFromCart(id){
+  cart = cart.filter(i=>i.id!==id);
+  saveCart();
+  renderCart();
+}
+
+function calculateCartTotals(){
+  // returns {subtotal, discountTotal (from coupons), total}
+  let subtotal = 0;
+  cart.forEach(item=>{
+    const p = findById(item.id);
+    if(!p) return;
+    const unitPrice = Math.round(p.price * (1 - (p.discount||0)/100));
+    subtotal += unitPrice * item.qty;
+  });
+  let discountFromCoupon = 0;
+  if(appliedCoupon){
+    if(appliedCoupon.type === 'percent'){
+      discountFromCoupon = Math.round(subtotal * (appliedCoupon.value/100));
+    } else if(appliedCoupon.type === 'fixed'){
+      discountFromCoupon = appliedCoupon.value;
+    }
+    if(discountFromCoupon > subtotal) discountFromCoupon = subtotal;
+  }
+  const total = subtotal - discountFromCoupon;
+  return {subtotal, discountFromCoupon, total};
+}
+
+function renderCart(){
+  const box = document.getElementById('cart-items');
+  box.innerHTML = "";
+  let subtotal = 0;
+  cart.forEach(item=>{
+    const p = findById(item.id);
+    if(!p) return;
+    const unitPrice = Math.round(p.price * (1 - (p.discount||0)/100));
+    subtotal += unitPrice * item.qty;
+    const div = document.createElement('div');
+    div.className = "cart-item";
+    div.innerHTML = `
+      <img src="${p.image}" alt="${p.name}">
+      <div style="flex:1">
+        <b>${p.name}</b><br>
+        ${p.discount ? `<span style="text-decoration:line-through;color:#999;font-size:0.9rem">${money(p.price)}₫</span> <div style="color:#c62828;font-weight:800">${money(unitPrice)}₫</div>` : `${money(p.price)}₫`}
+      </div>
+      <div class="qty-controls">
+        <button onclick="changeQty(${item.id}, -1)">-</button>
+        <span style="min-width:28px;text-align:center">${item.qty}</span>
+        <button onclick="changeQty(${item.id}, 1)">+</button>
+      </div>
+      <button onclick="removeFromCart(${item.id})" style="background:#eee;color:#333;margin-left:8px">❌</button>
+    `;
+    box.appendChild(div);
+  });
+  document.getElementById('cart-subtotal').innerText = money(subtotal);
+
+  // apply coupon effects
+  const totals = calculateCartTotals();
+  document.getElementById('cart-total').innerText = money(totals.total);
+
+  const disp = document.getElementById('applied-coupon-display');
+  if(appliedCoupon){
+    if(appliedCoupon.type === 'percent') disp.innerText = `Đã áp dụng: ${appliedCoupon.code} — giảm ${appliedCoupon.value}%`;
+    else disp.innerText = `Đã áp dụng: ${appliedCoupon.code} — trừ ${money(appliedCoupon.value)}₫`;
+    disp.classList.remove('hidden');
+  } else {
+    disp.classList.add('hidden');
+    disp.innerText = '';
+  }
+
+  document.getElementById('cart-count').innerText = cart.reduce((s,i)=>s+i.qty,0);
+}
+
+/* ========== WISHLIST ========== */
+function toggleWish(id){
+  if(wishlist.includes(id)){
+    wishlist = wishlist.filter(x=>x!==id);
+  } else {
+    wishlist.push(id);
+  }
+  saveWishlist();
+  renderWish();
+}
+
+function renderWish(){
+  const box = document.getElementById('wishlist-items');
+  box.innerHTML = "";
+  wishlist.forEach(id=>{
+    const p = findById(id);
+    if(!p) return;
+    const div = document.createElement('div');
+    div.className = "wishlist-item";
+    div.innerHTML = `<img src="${p.image}" alt="${p.name}"><div style="flex:1"><b>${p.name}</b><br>${money(Math.round(p.price * (1 - (p.discount||0)/100)))}₫</div><button onclick="toggleWish(${id})" style="background:#eee;color:#333">❌</button>`;
+    box.appendChild(div);
+  });
+  document.getElementById('wishlist-count').innerText = wishlist.length;
+}
+
+/* ========== PRODUCT POPUP ========== */
+function viewDetails(id){
+  const p = findById(id);
+  if(!p) return;
+  const finalPrice = Math.round(p.price * (1 - (p.discount||0)/100));
+  document.getElementById('popup-image').src = p.image;
+  document.getElementById('popup-name').innerText = p.name;
+  document.getElementById('popup-category').innerText = p.category;
+  document.getElementById('popup-price').innerText = money(finalPrice);
+  document.getElementById('product-popup').classList.add('open');
+
+  document.getElementById('popup-add-to-cart').onclick = ()=>{ addToCart(id); closePopup(); };
+  document.getElementById('popup-add-wish').onclick = ()=>{ if(!wishlist.includes(id)) wishlist.push(id); saveWishlist(); renderWish(); closePopup(); };
+}
+function closePopup(){ document.getElementById('product-popup').classList.remove('open'); }
+document.getElementById('close-popup').onclick = closePopup;
+
+/* ========== TOGGLERS ========== */
+document.getElementById('show-cart').onclick = ()=>{ const el=document.getElementById('cart'); el.style.display = (el.style.display==='block') ? 'none' : 'block'; renderCart(); };
+document.getElementById('show-wishlist').onclick = ()=>{ const el=document.getElementById('wishlist'); el.style.display = (el.style.display==='block') ? 'none' : 'block'; renderWish(); };
+
+/* ========== COUPON ========== */
+document.getElementById('apply-coupon').onclick = ()=>{ applyCoupon(); };
+
+function applyCoupon(){
+  const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+  if(!code){ alert("Vui lòng nhập mã giảm giá."); return; }
+  // define supported codes
+  const coupons = {
+    'SALE10': {type:'percent', value:10},
+    'SALE20': {type:'percent', value:20},
+    'FREESHIP': {type:'fixed', value:50000}
+  };
+  if(!coupons[code]){ alert("❌ Mã giảm giá không hợp lệ"); return; }
+  appliedCoupon = {code, type:coupons[code].type, value:coupons[code].value};
+  renderCart();
+  alert("✅ Áp dụng mã " + code + " thành công.");
+}
+
+/* allow removing coupon by clearing input and setting appliedCoupon=null */
+document.getElementById('coupon-input').addEventListener('input', function(e){
+  if(!this.value.trim()){ appliedCoupon = null; renderCart(); }
+});
+
+/* ========== SHIPPING POPUP HANDLING ========== */
+const shippingPopup = document.getElementById('shipping-popup');
+const closeShipping = document.getElementById('close-shipping');
+const cancelShipping = document.getElementById('cancel-shipping');
+const confirmShippingBtn = document.getElementById('confirm-shipping');
+
+function openShippingPopup(){
+  if(cart.length === 0){ alert("Giỏ hàng trống"); return; }
+  // prefill from localStorage if exists
+  const ship = JSON.parse(localStorage.getItem('shippingInfo') || 'null');
+  if(ship){
+    document.getElementById('ship-name').value = ship.name || '';
+    document.getElementById('ship-phone').value = ship.phone || '';
+    document.getElementById('ship-address').value = ship.address || '';
+    document.getElementById('ship-city').value = ship.city || '';
+    document.getElementById('ship-note').value = ship.note || '';
+    document.getElementById('popup-payment-select').value = ship.method || 'cod';
+  } else {
+    document.getElementById('ship-name').value = '';
+    document.getElementById('ship-phone').value = '';
+    document.getElementById('ship-address').value = '';
+    document.getElementById('ship-city').value = '';
+    document.getElementById('ship-note').value = '';
+    document.getElementById('popup-payment-select').value = 'cod';
+  }
+  // show totals and applied coupon inside popup
+  const totals = calculateCartTotals();
+  document.getElementById('popup-total').innerText = money(totals.total);
+  if(appliedCoupon){
+    if(appliedCoupon.type==='percent') document.getElementById('popup-applied-coupon').innerText = `Đã áp dụng: ${appliedCoupon.code} — giảm ${appliedCoupon.value}%`;
+    else document.getElementById('popup-applied-coupon').innerText = `Đã áp dụng: ${appliedCoupon.code} — trừ ${money(appliedCoupon.value)}₫`;
+  } else {
+    document.getElementById('popup-applied-coupon').innerText = '';
+  }
+  shippingPopup.classList.add('open');
+}
+
+closeShipping.onclick = ()=>{ shippingPopup.classList.remove('open'); };
+cancelShipping.onclick = ()=>{ shippingPopup.classList.remove('open'); };
+
+confirmShippingBtn.onclick = ()=>{
+  // validate inputs
+  const name = document.getElementById('ship-name').value.trim();
+  const phone = document.getElementById('ship-phone').value.trim();
+  const address = document.getElementById('ship-address').value.trim();
+  const city = document.getElementById('ship-city').value.trim();
+  const note = document.getElementById('ship-note').value.trim();
+  const method = document.getElementById('popup-payment-select').value;
+
+  if(!name || !phone || !address || !city){ alert("Vui lòng nhập đầy đủ thông tin bắt buộc (Họ tên, SĐT, Địa chỉ, Tỉnh/Thành phố)."); return; }
+
+  // save to localStorage
+  const shippingInfo = {name, phone, address, city, note, method};
+  localStorage.setItem('shippingInfo', JSON.stringify(shippingInfo));
+
+  // compute totals
+  const totals = calculateCartTotals();
+  // show confirmation summary
+  let summary = "✅ Thanh toán thành công!\n\n";
+  summary += `Họ tên: ${name}\n`;
+  summary += `Số điện thoại: ${phone}\n`;
+  summary += `Địa chỉ: ${address}, ${city}\n`;
+  if(note) summary += `Ghi chú: ${note}\n`;
+  summary += `Hình thức: ${method}\n`;
+  summary += `Tổng đã thanh toán: ${money(totals.total)}₫\n`;
+  if(appliedCoupon) summary += `Mã giảm giá áp dụng: ${appliedCoupon.code}\n`;
+  alert(summary);
+
+  // clear cart and coupon
+  cart = []; appliedCoupon = null;
+  saveCart();
+  renderCart();
+  shippingPopup.classList.remove('open');
+};
+
+/* ========== CHECKOUT (opens shipping popup) ========== */
+document.getElementById('checkout').onclick = ()=>{ openShippingPopup(); };
+
+/* keep the legacy confirmPayment function for payment-methods (hidden) - adapt to clear cart */
+function confirmPayment(){
+  const method = document.getElementById('payment-select').value;
+  const totals = calculateCartTotals();
+  alert("Thanh toán bằng " + method + " thành công! Tổng đã thanh toán: " + money(totals.total) + "₫");
+  cart = []; appliedCoupon = null; saveCart(); renderCart();
+  document.getElementById('payment-methods').classList.add('hidden');
+}
+
+/* ========== CLEAR CART ========== */
+document.getElementById('clear-cart').onclick = ()=>{
+  if(confirm("Xóa toàn bộ giỏ hàng?")){ cart=[]; appliedCoupon = null; saveCart(); renderCart(); }
+};
+
+/* ========== SEARCH / FILTER / SORT ========== */
+document.getElementById('search-box').oninput = renderProducts;
+document.getElementById('filter-category').onchange = renderProducts;
+document.getElementById('sort-price').onchange = renderProducts;
+
+/* ========== ADMIN ========== */
+
+function renderAdminProducts() {
+  const box = document.getElementById('admin-products');
+  box.innerHTML = `
+    <div class="admin-header">
+      <span>Tên sản phẩm</span>
+      <span>Giá (VNĐ)</span>
+      <span>Link ảnh</span>
+      <span>Loại</span>
+      <span>% Giảm</span>
+      <span>Hành động</span>
+    </div>
+  `;
+
+  products.forEach(p => {
+    const row = document.createElement('div');
+    row.className = "admin-row";
+    row.innerHTML = `
+      <span>${p.name}</span>
+      <span>${money(p.price)}</span>
+      <span><a href="${p.image}" target="_blank">Xem ảnh</a></span>
+      <span>${p.category}</span>
+      <span>${p.discount}%</span>
+      <div class="admin-actions">
+        <button onclick="promptEditPrice(${p.id})" class="btn-edit-price">🪙</button>
+        <button onclick="promptEditDiscount(${p.id})" class="btn-edit-discount">🖋️</button>
+        <button onclick="deleteProduct(${p.id})" class="btn-delete">❌</button>
+      </div>
+    `;
+    box.appendChild(row);
+  });
+}
+
+function promptEditDiscount
+(id){
+  const p = findById(id);
+  if(!p) return;
+  const val = prompt(`Nhập % giảm mới cho "${p.name}" (0-100):`, p.discount);
+  if(val === null) return;
+  const num = parseInt(val);
+  if(isNaN(num) || num < 0 || num > 100){ alert("Giá trị không hợp lệ. Vui lòng nhập số từ 0 đến 100."); return; }
+  p.discount = num;
+  renderProducts(); renderAdminProducts(); renderCart();
+  alert("Cập nhật giảm giá thành công.");
+}
+
+document.getElementById('add-product-form').onsubmit = (e)=>{
+  e.preventDefault();
+  const name = document.getElementById('prod-name').value.trim();
+  const price = parseInt(document.getElementById('prod-price').value) || 0;
+  const image = document.getElementById('prod-image').value.trim();
+  const cat = document.getElementById('prod-category').value.trim() || 'Khác';
+  const disc = parseInt(document.getElementById('prod-discount').value);
+  const discount = (!isNaN(disc) && disc>=0 && disc<=100) ? disc : 0;
+  const id = products.length ? (Math.max(...products.map(p=>p.id)) + 1) : 1;
+  products.push({id,name,price,category:cat,image,discount});
+  renderProducts(); renderAdminProducts();
+  e.target.reset();
+};
+
+/* delete product */
+function deleteProduct(id){
+  if(!confirm("Bạn có chắc muốn xóa sản phẩm này?")) return;
+  products = products.filter(p=>p.id!==id);
+  renderProducts(); renderAdminProducts(); renderCart();
+}
+
+/* ========== AUTH ========== */
+// Free login: any username/password accepted. admin/admin => admin role. Others => user.
+// Remember login in localStorage and show greeting animation once per user.
+document.getElementById('login-form').onsubmit = (e) => {
+  e.preventDefault();
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value.trim();
+  if(!u || !p){ alert("Vui lòng nhập tên đăng nhập và mật khẩu."); return; }
+  let role = (u === 'admin' && p === 'admin') ? 'admin' : 'user';
+  currentUser = { username: u, password: p, role: role };
+  saveUser();
+  // show greeting toast and header animation only the first time this user logs in
+  const shownKey = 'welcome_shown_for_' + u;
+  const alreadyShown = localStorage.getItem(shownKey);
+  afterLogin(currentUser, !alreadyShown);
+  if(!alreadyShown){
+    localStorage.setItem(shownKey, '1');
+  }
+};
+
+function afterLogin(user, showGreeting = false){
+  document.getElementById('auth-area').style.display = 'none';
+  document.getElementById('main-content').style.display = 'block';
+  document.getElementById('btn-login').classList.add('hidden');
+  const welcomeEl = document.getElementById('welcome-user');
+  welcomeEl.textContent = "Xin chào, " + user.username;
+  welcomeEl.classList.remove('hidden');
+  // show animated header greeting if requested (fade + color change)
+  if(showGreeting){
+    // small delay to ensure element is visible for transition
+    setTimeout(()=>{ welcomeEl.classList.add('show'); }, 60);
+    // also show a toast popup for better visibility
+    const toast = document.getElementById('greeting-toast');
+    toast.innerText = '✅ Đăng nhập thành công! Xin chào, ' + user.username + ' 🎉';
+    toast.classList.add('show');
+    setTimeout(()=>{ toast.classList.remove('show'); }, 3500);
+  } else {
+    welcomeEl.classList.add('show');
+  }
+  document.getElementById('btn-logout').classList.remove('hidden');
+  if(user.role === 'admin'){ document.getElementById('admin-panel').classList.remove('hidden'); renderAdminProducts(); }
+  else { document.getElementById('admin-panel').classList.add('hidden'); }
+  renderProducts(); renderCart(); renderWish();
+}
+
+document.getElementById('btn-logout').onclick = ()=>{
+  if(confirm("Bạn có muốn đăng xuất?")){ localStorage.removeItem('user'); currentUser=null; location.reload(); }
+};
+
+/* Auto-login if user saved in localStorage */
+if(currentUser){
+  // check if currentUser has username; if yes, auto login but don't show greeting unless not shown before
+  const shownKey = 'welcome_shown_for_' + (currentUser.username || '');
+  const alreadyShown = localStorage.getItem(shownKey);
+  afterLogin(currentUser, false);
+}
+
+/* ========== SLIDESHOW ========== */
+let currentSlide = 0;
+const slides = document.getElementById('banner-slides');
+const totalSlides = 5;
+setInterval(()=>{
+  currentSlide = (currentSlide + 1) % totalSlides;
+  slides.style.transform = `translateX(-${currentSlide*100}%)`;
+}, 20000);
+
+/* ========== INIT ========== */
+renderProducts();
+renderCart();
+renderWish();
+
+// ✅ Bỏ đăng nhập bắt buộc, vào thẳng trang chính
+document.getElementById('auth-area').style.display = 'none';
+document.getElementById('main-content').style.display = 'block';
+// Nút đăng nhập mở popup
+document.getElementById('btn-login').onclick = () => {
+  document.getElementById('auth-area').style.display = 'flex';
+};
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const slides = document.querySelectorAll('.banner .slides img');
+  if (!slides.length) return;
+  let current = 0;
+  slides.forEach((s,i)=>{ if(i!==current) s.classList.remove('active'); else s.classList.add('active'); });
+  setInterval(() => {
+    slides[current].classList.remove('active');
+    current = (current + 1) % slides.length;
+    slides[current].classList.add('active');
+  }, 10000); // 10 seconds per slide
+});
+</script>
+
+</body>
+</html>
