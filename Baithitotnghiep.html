@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Shop Điện Tử Sinh Động</title>
+<style>
+  :root{--accent:#4801ee;--accent2:#ff9a76}
+  body{font-family:Segoe UI, Tahoma, Geneva, Verdana, sans-serif;margin:0;background:linear-gradient(270deg,var(--accent2),#f1f1f1);min-height:100vh}
+  header{background:rgba(243, 111, 111, 0.95);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,0.15);position:sticky;top:0;z-index:500}
+  header h1{margin:0;font-size:1.2rem}
+  .controls{color:#fff;display:flex;align-items:center;gap:10px;position:relative}
+  .controls a, .controls span{color:#fff;margin-left:6px;text-decoration:none;cursor:pointer;font-weight:600}
+  .container{max-width:1200px;margin:20px auto;padding:0 16px}
+  .grid-top{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  input[type="text"], input[type="number"], input[type="password"], select{padding:10px;border-radius:8px;border:1px solid #ddd;box-sizing:border-box}
+  button{padding:8px 12px;border-radius:8px;border:none;background:linear-gradient(45deg,var(--accent),var(--accent2));color:#fff;font-weight:700;cursor:pointer}
+  .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:12px}
+  .product-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,0.12)}
+  .product-card img{width:100%;height:160px;object-fit:cover;cursor:pointer}
+  .card-body{padding:10px}
+  .card-body h3{margin:0 0 6px;font-size:1rem}
+  .card-body p{margin:0 0 8px;color:#444}
+  .card-actions{display:flex;gap:8px;flex-wrap:wrap}
+  #cart, #wishlist{position:fixed;top:78px;right:20px;width:360px;max-height:78vh;overflow:auto;background:#fff;border-radius:12px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,0.2);display:none;z-index:120}
+  .cart-item, .wishlist-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0f0}
+  .cart-item img,.wishlist-item img{width:64px;height:56px;object-fit:cover;border-radius:6px}
+  .admin-box{background:#fff;padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.12);margin:18px 0}
+  .admin-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:#fafafa;margin-bottom:8px}
+  .hidden{display:none}
+  footer{margin-top:26px;padding:18px;text-align:center;color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:10px}
+  #product-popup{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:rgba(0,0,0,0.5);z-index:200;visibility:hidden;opacity:0;transition:all .18s ease}
+  #product-popup.open{visibility:visible;opacity:1}
+  .popup-card{background:#f8f8f8;padding:18px;border-radius:12px;max-width:520px;width:92%;text-align:center;position:relative}
+  .popup-card img{max-width:320px;border-radius:10px;height:auto;margin-bottom:12px}
+  .close-x{position:absolute;right:12px;top:8px;font-size:20px;cursor:pointer;color:var(--accent)}
+  /* Dropdown login */
+  .login-dropdown{
+    position:absolute;
+    top:calc(100% + 8px);
+    right:0;
+    background:#fff;
+    color:#111;
+    border-radius:10px;
+    padding:12px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.2);
+    width:300px;
+    display:none;
+    z-index:1000;
+  }
+  .login-dropdown input{width:100%;margin-bottom:8px}
+  .login-row{display:flex;gap:8px;justify-content:flex-end}
+  .login-small{padding:6px 10px;font-size:0.95rem;border-radius:8px;border:none;cursor:pointer}
+  .btn-secondary{background:#eee;color:#333}
+  @media (max-width:640px){ #cart,#wishlist{right:8px;width:90%} .grid-top{flex-direction:column;align-items:stretch} header{padding:10px} .login-dropdown{right:8px;left:8px;width:auto} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Shop Điện Tử Nhân Tú</h1>
+  <div class="controls" id="controls">
+    <a id="btn-login">Đăng nhập</a>
+    <a id="btn-register">Đăng ký</a>
+    <a id="show-cart">Giỏ hàng (<span id="cart-count">0</span>)</a>
+    <a id="show-wishlist">Yêu thích (<span id="wishlist-count">0</span>)</a>
+    <span id="welcome-user" class="hidden"></span>
+    <span id="admin-label" class="hidden" style="margin-left:10px;padding:4px 8px;background:#222;color:#ffeb3b;border-radius:6px;font-weight:700">👑 Quản trị viên</span>
+    <a id="btn-logout" class="hidden">Đăng xuất</a>
+
+    <!-- Login dropdown -->
+    <div class="login-dropdown" id="login-dropdown" aria-hidden="true">
+      <form id="login-form-dropdown" style="margin:0">
+        <h4 style="margin:0 0 8px 0">Đăng nhập</h4>
+        <input id="login-username" placeholder="Tên đăng nhập" type="text" required>
+        <input id="login-password" placeholder="Mật khẩu" type="password" required>
+        <div class="login-row">
+          <button type="button" id="dd-show-register" class="login-small btn-secondary">Đăng ký</button>
+          <button type="submit" class="login-small" style="background:linear-gradient(45deg,var(--accent),var(--accent2));color:#fff">Đăng nhập</button>
+        </div>
+        <p style="font-size:0.85rem;color:#666;margin:8px 0 0 0">Admin mặc định: <b>admin</b> / <b>admin</b></p>
+      </form>
+
+      <form id="register-form-dropdown" class="hidden" style="margin-top:8px">
+        <h4 style="margin:0 0 8px 0">Đăng ký</h4>
+        <input id="reg-username" placeholder="Tên đăng nhập" type="text" required>
+        <input id="reg-password" placeholder="Mật khẩu" type="password" required>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+          <button type="button" id="dd-show-login" class="login-small btn-secondary">Hủy</button>
+          <button type="submit" class="login-small" style="background:linear-gradient(45deg,var(--accent),var(--accent2));color:#fff">Đăng ký</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Admin panel -->
+  <div id="admin-panel" class="admin-box hidden" style="flex:1;min-width:280px">
+    <h3>Quản trị - Thêm / Xóa sản phẩm</h3>
+    <form id="add-product-form">
+      <input id="prod-name" placeholder="Tên sản phẩm" type="text" required><br><br>
+      <input id="prod-price" placeholder="Giá (VNĐ)" type="number" required><br><br>
+      <input id="prod-image" placeholder="Link ảnh" type="text" required><br><br>
+      <input id="prod-category" placeholder="Loại (VD: Điện thoại)" type="text" required><br><br>
+      <button type="submit">➕ Thêm</button>
+    </form>
+    <h4>Danh sách sản phẩm</h4>
+    <div id="admin-products"></div>
+  </div>
+
+  <!-- Search + Filter + Sort -->
+  <div class="grid-top">
+    <input type="text" id="search-box" placeholder="🔍 Tìm kiếm sản phẩm..." style="flex:1">
+    <select id="filter-category" style="width:170px">
+      <option value="all">Tất cả</option>
+      <option value="Điện thoại">Điện thoại</option>
+      <option value="Laptop">Laptop</option>
+      <option value="TV">TV</option>
+      <option value="Phụ kiện">Phụ kiện</option>
+    </select>
+    <select id="sort-price" style="width:180px">
+      <option value="none">Sắp xếp theo giá</option>
+      <option value="asc">Giá: tăng dần</option>
+      <option value="desc">Giá: giảm dần</option>
+    </select>
+  </div>
+
+  <!-- Product grid -->
+  <div id="product-list" class="product-grid"></div>
+
+  <!-- Cart -->
+  <div id="cart">
+    <h3>Giỏ hàng</h3>
+    <div id="cart-items"></div>
+    <p><strong>Tổng: <span id="cart-total">0</span>₫</strong></p>
+    <div style="display:flex;gap:8px">
+      <button id="checkout">Thanh toán</button>
+      <button id="clear-cart" style="background:#eee;color:#333">Xóa giỏ</button>
+    </div>
+    <div id="payment-methods" class="hidden" style="margin-top:10px">
+      <h4>Chọn phương thức thanh toán</h4>
+      <select id="payment-select" style="width:100%;padding:8px;border-radius:8px">
+        <option value="cod">Thanh toán khi nhận hàng (COD)</option>
+        <option value="momo">Ví MoMo</option>
+        <option value="bank">Chuyển khoản ngân hàng</option>
+        <option value="visa">Thẻ VISA/Mastercard</option>
+      </select>
+      <button onclick="confirmPayment()" style="margin-top:8px">Xác nhận</button>
+    </div>
+  </div>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sản phẩm bán chạy</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .product-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            max-width: 1000px;
+            margin: 20px auto;
+        }
+        .product-item {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+            width: 220px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .product-item:hover {
+            transform: translateY(-5px);
+        }
+        .product-item img {
+            width: 180px;
+            height: 180px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+        .product-name {
+            font-size: 18px;
+            color: #222;
+            margin-bottom: 8px;
+            height: 48px; /* 2 dòng */
+            overflow: hidden;
+        }
+        .product-price {
+            color: #e91e63;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+        .sold-count {
+            font-size: 14px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h1>Sản phẩm bán chạy</h1>
+    <div class="product-list">
+        <div class="product-item">
+            <img src="https://cdn2.cellphones.com.vn/358x/media/catalog/product/v/_/v_ng_1_2.png?_gl=1*17rhjgu*_gcl_au*MTM3MzI0MTgwNS4xNzU5NjI3NzU5*_ga*MTkxNjI3MTk4NS4xNzU5NjI3NzYx*_ga_QLK8WFHNK9*czE3NTk2Mjc3NjEkbzEkZzEkdDE3NTk2Mjc3NjckajU0JGwwJGgzOTU3ODE1NDU.", alt="Sản phẩm 1" />
+            <div class="product-name">Điện thoại iPhone 14 Pro</div>
+            <div class="product-price">15.990.000 VNĐ</div>
+            <div class="sold-count">Đã bán: 1200 sản phẩm</div>
+        </div>
+        <div class="product-item">
+            <img src="https://cdn2.cellphones.com.vn/x/media/catalog/product/s/m/smart-tivi-samsung-qled-85q80d-4k-85-inch-2024_12__1_1.png?_gl=1*108qy0s*_gcl_aw*R0NMLjE3NTk2MzA4MDEuRUFJYUlRb2JDaE1JN3B1end2LUxrQU1WZVdzUEFoM0lHeG5rRUFRWUFTQUJFZ0tQRWZEX0J3RQ..*_gcl_au*MTM3MzI0MTgwNS4xNzU5NjI3NzU5*_ga*MTkxNjI3MTk4NS4xNzU5NjI3NzYx*_ga_QLK8WFHNK9*czE3NTk2Mjc3NjEkbzEkZzEkdDE3NTk2MzA4NTMkajUxJGwwJGgzOTU3ODE1NDU." alt="Sản phẩm 2" />
+            <div class="product-name">Samsung QLED 55</div>
+            <div class="product-price">15,000,000 VNĐ</div>
+            <div class="sold-count">Đã bán: 950 sản phẩm</div>
+        </div>
+        <div class="product-item">
+            <img src="https://cdn2.cellphones.com.vn/358x/media/catalog/product/s/o/sony-wh-1000xm6-1_1.jpg?_gl=1*emqrsg*_gcl_aw*R0NMLjE3NTk2MzA4MDEuRUFJYUlRb2JDaE1JN3B1end2LUxrQU1WZVdzUEFoM0lHeG5rRUFRWUFTQUJFZ0tQRWZEX0J3RQ..*_gcl_au*MTM3MzI0MTgwNS4xNzU5NjI3NzU5*_ga*MTkxNjI3MTk4NS4xNzU5NjI3NzYx*_ga_QLK8WFHNK9*czE3NTk2Mjc3NjEkbzEkZzEkdDE3NTk2MzE1MDAkajQxJGwwJGgzOTU3ODE1NDU." alt="Sản phẩm 3" />
+            <div class="product-name">Tai nghe Sony WH-1000XM50</div>
+            <div class="product-price">9,000,000 VNĐ</div>
+            <div class="sold-count">Đã bán: 730 sản phẩm</div>
+        </div>
+        <div class="product-item">
+            <img src="https://cdn2.cellphones.com.vn/358x/media/catalog/product/c/p/cps-0601_8_.png?_gl=1*1tf4mrp*_gcl_au*MTM3MzI0MTgwNS4xNzU5NjI3NzU5*_ga*MTkxNjI3MTk4NS4xNzU5NjI3NzYx*_ga_QLK8WFHNK9*czE3NTk2Mjc3NjEkbzEkZzEkdDE3NTk2Mjg4NzUkajM0JGwwJGgzOTU3ODE1NDU="
+            div> <div class="product-name">Tai nghe Sony WH-1000XM50</div>
+            <div class="product-price">30,000,000 VNĐ</div>
+            <div class="sold-count">Đã bán: 540 sản phẩm</div>
+        </div>
+        <div class="product-item">
+            <img src="https://cdn2.cellphones.com.vn/358x/media/catalog/product/l/o/loa-jbl-charge-5-do-red-4_2_1.jpg?_gl=1*1prqx24*_gcl_aw*R0NMLjE3NTk2MzA4MDEuRUFJYUlRb2JDaE1JN3B1end2LUxrQU1WZVdzUEFoM0lHeG5rRUFRWUFTQUJFZ0tQRWZEX0J3RQ..*_gcl_au*MTM3MzI0MTgwNS4xNzU5NjI3NzU5*_ga*MTkxNjI3MTk4NS4xNzU5NjI3NzYx*_ga_QLK8WFHNK9*czE3NTk2Mjc3NjEkbzEkZzEkdDE3NTk2MzE3MTIkajE5JGwwJGgzOTU3ODE1NDU" alt="Sản phẩm 5" />
+            <div class="product-name">Loa JBL Charge 5</div>
+            <div class="product-price">9.990.000 VNĐ</div>
+            <div class="sold-count">Đã bán: 420 sản phẩm</div>
+        </div>
+        <div class="product-item">
+            <img src="https://cdn2.cellphones.com.vn/x/media/catalog/product/g/a/gaming_003_9_.png?_gl=1*15j3qza*_gcl_au*MTM3MzI0MTgwNS4xNzU5NjI3NzU5*_ga*MTkxNjI3MTk4NS4xNzU5NjI3NzYx*_ga_QLK8WFHNK9*czE3NTk2Mjc3NjEkbzEkZzEkdDE3NTk2MzA2ODgkajQ5JGwwJGgzOTU3ODE1NDU" alt="Sản phẩm 5" />
+            <div class="product-name">Huawei MateBook X</div>
+            <div class="product-price">24,000,000</div>
+            <div class="sold-count">Đã bán: 600 sản phẩm</div>
+        </div>
+        <div class="product-item">
+            <img src="https://cdn2.cellphones.com.vn/358x/media/catalog/product/t/e/text_ng_n_12__8_75.png?_gl=1*108w0et*_gcl_au*MTM3MzI0MTgwNS4xNzU5NjI3NzU5*_ga*MTkxNjI3MTk4NS4xNzU5NjI3NzYx*_ga_QLK8WFHNK9*czE3NTk2Mjc3NjEkbzEkZzEkdDE3NTk2MzAzNzUkajQ4JGwwJGgzOTU3ODE1NDU" alt="Sản phẩm 5" />
+            <div class="product-name">Lenovo Yoga 7</div>
+            <div class="product-price">24,000,000</div>
+            <div class="sold-count">Đã bán: 400 sản phẩm</div>
+        </div>
+        <div class="product-item">
+            <img src="https://cdn2.cellphones.com.vn/358x/media/catalog/product/n/2/n2_flip_-_combo_product_-_black_2_1_2_1.png?_gl=1*6e87nn*_gcl_au*MTM3MzI0MTgwNS4xNzU5NjI3NzU5*_ga*MTkxNjI3MTk4NS4xNzU5NjI3NzYx*_ga_QLK8WFHNK9*czE3NTk2Mjc3NjEkbzEkZzEkdDE3NTk2Mjc4ODAkajMkbDAkaDM5NTc4MTU0NQ." alt="Sản phẩm 5" />
+            <div class="product-name">Oppo Find N2</div>
+            <div class="product-price">21,000,000</div>
+            <div class="sold-count">Đã bán: 800 sản phẩm</div>
+        </div>
+        <div class="product-item">
+            <img src="https://cdn2.cellphones.com.vn/x/media/catalog/product/2/_/2_160.png?_gl=1*8zc0in*_gcl_aw*R0NMLjE3NTk2MzA4MDEuRUFJYUlRb2JDaE1JN3B1end2LUxrQU1WZVdzUEFoM0lHeG5rRUFRWUFTQUJFZ0tQRWZEX0J3RQ..*_gcl_au*MTM3MzI0MTgwNS4xNzU5NjI3NzU5*_ga*MTkxNjI3MTk4NS4xNzU5NjI3NzYx*_ga_QLK8WFHNK9*czE3NTk2Mjc3NjEkbzEkZzEkdDE3NTk2MzEwNjMkajMwJGwwJGgzOTU3ODE1NDU" alt="Sản phẩm 5" />
+            <div class="product-name">Sony Bravia 75</div>
+            <div class="product-price">60,000,000</div>
+            <div class="sold-count">Đã bán: 200 sản phẩm</div>
+        </div>
+        <div class="product-item">
+            <img src="https://cdn2.cellphones.com.vn/358x/media/catalog/product/1/_/1_346_1_1.jpg?_gl=1*147y1cs*_gcl_aw*R0NMLjE3NTk2MzA4MDEuRUFJYUlRb2JDaE1JN3B1end2LUxrQU1WZVdzUEFoM0lHeG5rRUFRWUFTQUJFZ0tQRWZEX0J3RQ..*_gcl_au*MTM3MzI0MTgwNS4xNzU5NjI3NzU5*_ga*MTkxNjI3MTk4NS4xNzU5NjI3NzYx*_ga_QLK8WFHNK9*czE3NTk2Mjc3NjEkbzEkZzEkdDE3NTk2MzE2NzEkajYwJGwwJGgzOTU3ODE1NDU" alt="Sản phẩm 5" />
+            <div class="product-name">Chuột Logitech MX Master 3</div>
+            <div class="product-price">2,500,000</div>
+            <div class="sold-count">Đã bán: 100 sản phẩm</div>
+        </div>
+        <div class="product-item">
+            <img src="https://cdn2.cellphones.com.vn/358x/media/catalog/product/m/a/macbook_pro_14-inch_m4_chip_silver_pdp_image_position_1__vn-vi.jpg?_gl=1*z3ns9f*_gcl_au*MTM3MzI0MTgwNS4xNzU5NjI3NzU5*_ga*MTkxNjI3MTk4NS4xNzU5NjI3NzYx*_ga_QLK8WFHNK9*czE3NTk2Mjc3NjEkbzEkZzEkdDE3NTk2Mjg0NzgkajU0JGwwJGgzOTU3ODE1NDU" alt="Sản phẩm 5" />
+            <div class="product-name">MacBook Pro 14</div>
+            <div class="product-price">45,000,000</div>
+            <div class="sold-count">Đã bán: 500 sản phẩm</div>
+        </div>
+        <div class="product-item">
+            <img src="https://cdn2.cellphones.com.vn/358x/media/catalog/product/s/a/samsung-galaxy-z-flip-5-512gb-da-kich-hoat.png?_gl=1*8807bw*_gcl_au*MTM3MzI0MTgwNS4xNzU5NjI3NzU5*_ga*MTkxNjI3MTk4NS4xNzU5NjI3NzYx*_ga_QLK8WFHNK9*czE3NTk2Mjc3NjEkbzEkZzEkdDE3NTk2MjgwMjUkajMzJGwwJGgzOTU3ODE1NDU" alt="Sản phẩm 5" />
+            <div class="product-name">Samsung Z Flip 5</div>
+            <div class="product-price">28,000,000</div>
+            <div class="sold-count">Đã bán: 600 sản phẩm</div>
+        </div>
+        <!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Khách hàng VIP - Admin</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+    button {
+      padding: 10px 20px;
+      margin-top: 10px;
+    }
+    #loginForm, #vipSection {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Trang Quản Lý Khách Hàng VIP</h1>
+
+  <div id="loginForm">
+    <h3>Đăng nhập</h3>
+    <label for="username">Tên đăng nhập:</label>
+    <input type="text" id="username" />
+    <br><br>
+    <label for="password">Mật khẩu:</label>
+    <input type="password" id="password" />
+    <br><br>
+    <button onclick="login()">Đăng nhập</button>
+    <p id="loginMessage" style="color: red;"></p>
+  </div>
+
+  <div id="vipSection" style="display: none;">
+    <h2>Danh sách khách hàng VIP (chi tiêu > 10.000.000đ)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tên khách hàng</th>
+          <th>Email</th>
+          <th>Tổng chi tiêu</th>
+        </tr>
+      </thead>
+      <tbody id="vipBody">
+        <!-- Dữ liệu VIP sẽ hiển thị ở đây -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    // Danh sách khách hàng mẫu
+    const customers = [
+      { name: "Nguyễn Văn A", email: "a@example.com", totalSpent: 15000000 },
+      { name: "Trần Thị B", email: "b@example.com", totalSpent: 8000000 },
+      { name: "Lê Văn C", email: "c@example.com", totalSpent: 12000000 },
+      { name: "Phạm Thị D", email: "d@example.com", totalSpent: 5000000 },
+    ];
+
+    // Tài khoản admin đơn giản (DEMO)
+    const adminAccount = {
+      username: "admin",
+      password: "123456"
+    };
+
+    // Hàm xử lý đăng nhập
+    function login() {
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("loginMessage");
+
+      if (username === adminAccount.username && password === adminAccount.password) {
+        // Đăng nhập thành công
+        message.textContent = "";
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("vipSection").style.display = "block";
+        showVIPCustomers();
+      } else {
+        message.textContent = "Sai tài khoản hoặc mật khẩu.";
+      }
+    }
+
+    // Hàm hiển thị khách hàng VIP
+    function showVIPCustomers() {
+      const vipBody = document.getElementById("vipBody");
+      vipBody.innerHTML = "";
+
+      const vipCustomers = customers.filter(c => c.totalSpent > 10000000);
+
+      vipCustomers.forEach(customer => {
+        const row = `
+          <tr>
+            <td>${customer.name}</td>
+            <td>${customer.email}</td>
+            <td>${customer.totalSpent.toLocaleString()} đ</td>
+          </tr>
+        `;
+        vipBody.innerHTML += row;
+      });
+    }
+  </script>
+
+</body>
+</html>
+
+
+  <!-- Wishlist -->
+  <div id="wishlist">
+    <h3>Yêu thích</h3>
+    <div id="wishlist-items"></div>
+  </div>
+
+  <!-- Popup detail -->
+  <div id="product-popup"><div class="popup-card">
+    <div class="close-x" id="close-popup">&times;</div>
+    <img id="popup-image" src="" alt="">
+    <h3 id="popup-name"></h3>
+    <p><b>Loại:</b> <span id="popup-category"></span></p>
+    <p><b>Giá:</b> <span id="popup-price"></span>₫</p>
+    <div><button id="popup-add-to-cart">Thêm vào giỏ</button> <button id="popup-add-wish" style="background:#eee;color:#333">Yêu thích</button></div>
+  </div></div>
+</div>
+
+<footer>© 2025 Shop Điện Tử Sinh Động</footer>
+
+<script>
+/* ==== TOÀN BỘ JAVASCRIPT (30 sản phẩm, giỏ hàng, wishlist, popup, đăng nhập dropdown, admin) ==== */
+
+/* Danh sách sản phẩm (30 cái) */
+let products = [
+  {id:1,name:"iPhone 14 Pro",price:30000000,category:"Điện thoại",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/v/_/v_ng_1_2.png"},
+  {id:2,name:"Samsung Galaxy S23",price:25000000,category:"Điện thoại",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/s/a/samsung-galaxy-s23-128gb_3__1.png"},
+  {id:3,name:"Xiaomi 13",price:20000000,category:"Điện thoại",image:"https://cdn.tgdd.vn/Products/Images/42/267984/xiaomi-13-thumb-den-600x600.jpg"},
+  {id:4,name:"Oppo Find N2",price:21000000,category:"Điện thoại",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/n/2/n2_flip_-_combo_product_-_black_2_1_2_1.png"},
+  {id:5,name:"iPhone 13",price:19000000,category:"Điện thoại",image:"https://cdn.tgdd.vn/Products/Images/42/223602/iphone-13-midnight-2-600x600.jpg"},
+  {id:6,name:"Samsung Z Flip 5",price:28000000,category:"Điện thoại",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/s/a/samsung-galaxy-z-flip-5-512gb-da-kich-hoat.png"},
+  {id:7,name:"Realme GT Neo",price:12000000,category:"Điện thoại",image:"https://cdn.tgdd.vn/Products/Images/42/236028/realme-gt-neo-600x600-1-600x600.jpg"},
+  {id:8,name:"Vivo V27",price:9000000,category:"Điện thoại",image:"https://m.media-amazon.com/images/I/512F4qWQg-L._UF894,1000_QL80_.jpg"},
+  {id:9,name:"Nokia X30",price:10500000,category:"Điện thoại",image:"https://clickbuy.com.vn/uploads/images/2022/09/nokia-x30-2.webp"},
+  {id:10,name:"Asus ROG Phone 7",price:32000000,category:"Điện thoại",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/_/e/_en_2_8.jpg"},
+  {id:11,name:"MacBook Pro 14",price:45000000,category:"Laptop",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/m/a/macbook_pro_14-inch_m4_chip_silver_pdp_image_position_1__vn-vi.jpg"},
+  {id:12,name:"Dell XPS 13",price:65000000,category:"Laptop",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/t/e/text_ng_n_5__9_26.png"},
+  {id:13,name:"HP Spectre x360",price:30000000,category:"Laptop",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/c/p/cps-0601_8_.png"},
+  {id:14,name:"Asus Zenbook 14",price:25000000,category:"Laptop",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/i/m/image_1669.png"},
+  {id:15,name:"Lenovo Yoga 7",price:26000000,category:"Laptop",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/t/e/text_ng_n_12__8_75.png"},
+  {id:16,name:"Acer Swift 5",price:22000000,category:"Laptop",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/l/a/laptop-acer-swift-5-sf514-55t-51nz-1_1.jpg"},
+  {id:17,name:"MSI GF63",price:18000000,category:"Laptop",image:"https://cdn2.cellphones.com.vn/x/media/catalog/product/d/c/dcdsc_1__2_2.png"},
+  {id:18,name:"Gigabyte Aero 15",price:29000000,category:"Laptop",image:"https://anphat.com.vn/media/product/38233_"},
+  {id:19,name:"Huawei MateBook X",price:24000000,category:"Laptop",image:"https://cdn2.cellphones.com.vn/x/media/catalog/product/g/a/gaming_003_9_.png"},
+  {id:20,name:"Razer Blade 15",price:48000000,category:"Laptop",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/t/e/text_ng_n_5__8_32.png"},
+  {id:21,name:"Samsung QLED 55",price:15000000,category:"TV",image:"https://cdn2.cellphones.com.vn/x/media/catalog/product/s/m/smart-tivi-samsung-qled-85q80d-4k-85-inch-2024_12__1_1.png"},
+  {id:22,name:"LG OLED 65",price:42000000,category:"TV",image:"https://cdn2.cellphones.com.vn/x/media/catalog/product/s/m/smart-tivi-lg-oled-evo-97g4psa-4k-91-inch-2024_11_.png"},
+  {id:23,name:"Sony Bravia 75",price:60000000,category:"TV",image:"https://cdn2.cellphones.com.vn/x/media/catalog/product/2/_/2_160.png"},
+  {id:24,name:"TCL 50",price:9000000,category:"TV",image:"https://cdn2.cellphones.com.vn/x/media/catalog/product/t/i/tivi-tcl-4k-50-inch-50p737.png"},
+  {id:25,name:"Panasonic 43",price:8000000,category:"TV",image:"https://cdn2.cellphones.com.vn/x/media/catalog/product/i/m/image_9756_7.png"},
+  {id:26,name:"Tai nghe AirPods Pro 2",price:5500000,category:"Phụ kiện",image:"https://cdn2.cellphones.com.vn/x/media/catalog/product/o/p/op-airpods-pro-2-spigen-silicone-fit-trang_6__1.png"},
+  {id:27,name:"Tai nghe Sony WH-1000XM5",price:9000000,category:"Phụ kiện",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/s/o/sony-wh-1000xm6-1_1.jpg"},
+  {id:28,name:"Bàn phím Keychron K5",price:2500000,category:"Phụ kiện",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/b/a/ban-phim-khong-day-keychron-k5-max-den_3__1.png"},
+  {id:29,name:"Chuột Logitech MX Master 3",price:2500000,category:"Phụ kiện",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/1/_/1_346_1_1.jpg"},
+  {id:30,name:"Loa JBL Charge 5",price:3500000,category:"Phụ kiện",image:"https://cdn2.cellphones.com.vn/358x/media/catalog/product/l/o/loa-jbl-charge-5-do-red-4_2_1.jpg"}
+];
+
+/* Users mặc định */
+let users=[{username:"admin",password:"admin",role:"admin"}];
+let currentUser=null;
+let cart=[], wishlist=[];
+
+/* ====== Helper ====== */
+function money(n){return n.toLocaleString();}
+function findById(id){return products.find(p=>p.id===id);}
+
+/* ====== Render sản phẩm ====== */
+function renderProducts(){
+  const list=document.getElementById('product-list');
+  list.innerHTML="";
+  let search=document.getElementById('search-box').value.toLowerCase();
+  let cat=document.getElementById('filter-category').value;
+  let sort=document.getElementById('sort-price').value;
+  let arr=products.filter(p=>(p.name.toLowerCase().includes(search))&&(cat==="all"||p.category===cat));
+  if(sort==="asc")arr.sort((a,b)=>a.price-b.price);
+  if(sort==="desc")arr.sort((a,b)=>b.price-a.price);
+  arr.forEach(p=>{
+    let card=document.createElement('div');
+    card.className="product-card";
+    card.innerHTML=`<img src="${p.image}" onclick="viewDetails(${p.id})">
+      <div class="card-body">
+        <h3>${p.name}</h3>
+        <p>${money(p.price)}₫</p>
+        <div class="card-actions">
+          <button onclick="addToCart(${p.id})">Giỏ hàng</button>
+          <button onclick="addToWish(${p.id})" style="background:#eee;color:#333">Yêu thích</button>
+        </div>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+/* ====== Giỏ hàng ====== */
+function renderCart(){
+  const div=document.getElementById('cart-items');div.innerHTML="";
+  let total=0;
+  cart.forEach(item=>{
+    let p=findById(item.id);total+=p.price*item.qty;
+    let row=document.createElement('div');
+    row.className="cart-item";
+    row.innerHTML=`<img src="${p.image}"><div style="flex:1">
+        <b>${p.name}</b><br>${money(p.price)}₫
+        <br><input type="number" min="1" value="${item.qty}" style="width:60px" onchange="updateQty(${item.id},this.value)">
+      </div><button onclick="removeCart(${item.id})" style="background:#eee;color:#333">X</button>`;
+    div.appendChild(row);
+  });
+  document.getElementById('cart-total').textContent=money(total);
+  document.getElementById('cart-count').textContent=cart.length;
+}
+function addToCart(id){let f=cart.find(i=>i.id===id);if(f)f.qty++;else cart.push({id,qty:1});renderCart();}
+function updateQty(id,val){let f=cart.find(i=>i.id===id);if(f){f.qty=parseInt(val)||1;renderCart();}}
+function removeCart(id){cart=cart.filter(i=>i.id!==id);renderCart();}
+document.getElementById('clear-cart').onclick=()=>{cart=[];renderCart();}
+document.getElementById('checkout').onclick=()=>{if(cart.length===0){alert("Giỏ hàng trống");return;}document.getElementById('payment-methods').classList.remove('hidden');}
+function confirmPayment(){let m=document.getElementById('payment-select').value;alert("Thanh toán bằng "+m+" thành công!");cart=[];renderCart();document.getElementById('payment-methods').classList.add('hidden');}
+
+/* ====== Wishlist ====== */
+function renderWish(){const div=document.getElementById('wishlist-items');div.innerHTML="";wishlist.forEach(id=>{let p=findById(id);let row=document.createElement('div');row.className="wishlist-item";row.innerHTML=`<img src="${p.image}"><div style="flex:1"><b>${p.name}</b></div><button onclick="removeWish(${p.id})" style="background:#eee;color:#333">X</button>`;div.appendChild(row);});document.getElementById('wishlist-count').textContent=wishlist.length;}
+function addToWish(id){if(!wishlist.includes(id))wishlist.push(id);renderWish();}
+function removeWish(id){wishlist=wishlist.filter(i=>i!==id);renderWish();}
+
+/* ====== Popup detail ====== */
+function viewDetails(id){let p=findById(id);document.getElementById('popup-image').src=p.image;document.getElementById('popup-name').textContent=p.name;document.getElementById('popup-category').textContent=p.category;document.getElementById('popup-price').textContent=money(p.price);document.getElementById('popup-add-to-cart').onclick=()=>{addToCart(p.id);closePopup();};document.getElementById('popup-add-wish').onclick=()=>{addToWish(p.id);closePopup();};document.getElementById('product-popup').classList.add('open');}
+function closePopup(){document.getElementById('product-popup').classList.remove('open');}
+document.getElementById('close-popup').onclick=closePopup;
+
+/* ====== Auth (dropdown) ====== */
+const btnLogin=document.getElementById('btn-login');
+const loginDropdown=document.getElementById('login-dropdown');
+const btnRegister=document.getElementById('btn-register');
+const ddShowRegister=document.getElementById('dd-show-register');
+const ddShowLogin=document.getElementById('dd-show-login');
+
+btnLogin.addEventListener('click', (e)=>{
+  e.stopPropagation();
+  // toggle dropdown
+  loginDropdown.style.display = (loginDropdown.style.display === 'block') ? 'none' : 'block';
+  loginDropdown.setAttribute('aria-hidden', loginDropdown.style.display === 'none' ? 'true' : 'false');
+});
+
+// open register form in dropdown
+ddShowRegister.addEventListener('click', (e)=>{ e.preventDefault(); document.getElementById('login-form-dropdown').classList.add('hidden'); document.getElementById('register-form-dropdown').classList.remove('hidden'); });
+
+// cancel register -> back to login
+ddShowLogin.addEventListener('click', ()=>{ document.getElementById('register-form-dropdown').classList.add('hidden'); document.getElementById('login-form-dropdown').classList.remove('hidden'); });
+
+// close dropdown when clicking outside
+document.addEventListener('click', (e)=>{
+  const path = e.composedPath ? e.composedPath() : (e.path||[]);
+  if(!path.includes(loginDropdown) && !path.includes(btnLogin)) {
+    loginDropdown.style.display='none';
+    loginDropdown.setAttribute('aria-hidden','true');
+  }
+});
+
+document.getElementById('login-form-dropdown').onsubmit=(e)=>{e.preventDefault();let u=document.getElementById('login-username').value;let p=document.getElementById('login-password').value;let user=users.find(x=>x.username===u&&x.password===p);if(user){currentUser=user;afterLogin(user);}else alert("Sai thông tin");}
+document.getElementById('register-form-dropdown').onsubmit=(e)=>{e.preventDefault();let u=document.getElementById('reg-username').value;let p=document.getElementById('reg-password').value;if(users.some(x=>x.username===u)){alert("Tên đã tồn tại");return;}users.push({username:u,password:p,role:"user"});alert("Đăng ký thành công");document.getElementById('register-form-dropdown').classList.add('hidden');document.getElementById('login-form-dropdown').classList.remove('hidden');}
+
+/* ====== after login ====== */
+function afterLogin(user){
+  // hide dropdown
+  loginDropdown.style.display='none';
+  loginDropdown.setAttribute('aria-hidden','true');
+
+  // update top bar
+  document.getElementById('btn-login').classList.add('hidden');
+  document.getElementById('btn-register').classList.add('hidden');
+  document.getElementById('welcome-user').textContent="Xin chào, "+user.username;
+  document.getElementById('welcome-user').classList.remove('hidden');
+  document.getElementById('btn-logout').classList.remove('hidden');
+  if(user.role==="admin"){
+    document.getElementById('admin-panel').classList.remove('hidden');
+    document.getElementById('admin-label').classList.remove('hidden');
+    renderAdminProducts();
+  }else{
+    document.getElementById('admin-panel').classList.add('hidden');
+    document.getElementById('admin-label').classList.add('hidden');
+  }
+}
+document.getElementById('btn-logout').onclick=()=>{
+  currentUser=null;
+  document.getElementById('btn-login').classList.remove('hidden');
+  document.getElementById('btn-register').classList.remove('hidden');
+  document.getElementById('welcome-user').classList.add('hidden');
+  document.getElementById('btn-logout').classList.add('hidden');
+  document.getElementById('admin-panel').classList.add('hidden');
+  document.getElementById('admin-label').classList.add('hidden');
+};
+
+/* ====== Admin ====== */
+function renderAdminProducts(){const div=document.getElementById('admin-products');div.innerHTML="";products.forEach(p=>{let row=document.createElement('div');row.className="admin-item";row.innerHTML=`<span>${p.id}. ${p.name}</span><button onclick="deleteProduct(${p.id})" style="background:#f55;color:#fff">Xóa</button>`;div.appendChild(row);});}
+document.getElementById('add-product-form').onsubmit=(e)=>{e.preventDefault();let name=document.getElementById('prod-name').value;let price=parseInt(document.getElementById('prod-price').value);let image=document.getElementById('prod-image').value;let cat=document.getElementById('prod-category').value;let id=products.length?products[products.length-1].id+1:1;products.push({id,name,price,category:cat,image});renderProducts();renderAdminProducts();e.target.reset();}
+function deleteProduct(id){products=products.filter(p=>p.id!==id);renderProducts();renderAdminProducts();}
+
+/* ====== Cart/Wishlist toggle ====== */
+document.getElementById('show-cart').onclick=()=>{document.getElementById('cart').style.display=(document.getElementById('cart').style.display==="block"?"none":"block");renderCart();}
+document.getElementById('show-wishlist').onclick=()=>{document.getElementById('wishlist').style.display=(document.getElementById('wishlist').style.display==="block"?"none":"block");renderWish();}
+
+/* ====== Search/Filter/Sort events ====== */
+document.getElementById('search-box').oninput=renderProducts;
+document.getElementById('filter-category').onchange=renderProducts;
+document.getElementById('sort-price').onchange=renderProducts;
+
+/* init */
+renderProducts();
+</script>
+</body>
+</html>
